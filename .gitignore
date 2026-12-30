@@ -1,0 +1,6 @@
+.env
+/data/
+/roulette
+*.db
+*.db-wal
+*.db-shm

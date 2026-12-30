@@ -1,0 +1,14 @@
+{{define "content"}}
+<section class="card narrow login">
+	<h1>Vem kommer på middag?</h1>
+	<p class="muted">Ange husets lösenord.</p>
+	{{if .Data.Failed}}<p class="error">Fel lösenord.</p>{{end}}
+	<form method="post" action="/login">
+		<input type="hidden" name="next" value="{{.Data.Next}}">
+		<label>Lösenord
+			<input type="password" name="password" autocomplete="current-password" autofocus required {{if .Demo}}value="demo"{{end}}>
+		</label>
+		<button class="primary">Logga in</button>
+	</form>
+</section>
+{{end}}

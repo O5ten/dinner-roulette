@@ -1,0 +1,19 @@
+# The demo, built from this checkout. Nothing to configure, nothing to keep:
+#
+#   docker compose -f docker-compose.demo.yml up
+#
+# Then open http://localhost:8080 and log in with "demo".
+services:
+  demo:
+    build:
+      context: .
+      args:
+        VERSION: demo
+    image: dinner-roulette:demo
+    container_name: dinner-roulette-demo
+    ports:
+      - "8080:8080"
+    environment:
+      DEMO: "true"
+      # No volume behind it: stop the container and the made-up year is gone.
+      DB_PATH: /tmp/demo.db

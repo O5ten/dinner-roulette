@@ -1,0 +1,56 @@
+{{define "dietboxes"}}
+<fieldset class="diets">
+	<legend>Kost</legend>
+	{{$p := .}}
+	{{range diets}}<label class="check"><input type="checkbox" name="diet" value="{{.Key}}" {{if $p}}{{if $p.HasDiet .Key}}checked{{end}}{{end}}> {{.Label}}</label>{{end}}
+</fieldset>
+{{end}}
+
+{{define "content"}}
+{{$h := .Data.Household}}
+<p class="crumbs"><a href="/gaster">← Gäster</a></p>
+<div class="section-head">
+	<h1>{{$h.Name}}</h1>
+	<span class="muted">{{if $h.TimesSeen}}{{$h.TimesSeen}} middag{{if ne $h.TimesSeen 1}}ar{{end}}, senast {{longDate $h.LastSeen}}{{else}}aldrig varit här{{end}}</span>
+</div>
+<div class="layout">
+<section>
+	{{range $h.People}}
+	<form method="post" action="/gaster/{{$h.ID}}/personer/{{.ID}}" class="card person">
+		<div class="row">
+			<label class="grow">Namn <input name="name" value="{{.Name}}" required maxlength="80"></label>
+			<label class="check"><input type="checkbox" name="kid" {{if .Kid}}checked{{end}}> Barn</label>
+		</div>
+		{{template "dietboxes" .}}
+		<label>Annat att tänka på <input name="diet_note" value="{{.DietNote}}" maxlength="300" placeholder="Hatar koriander, äter bara pasta, …"></label>
+		<div class="actions">
+			<button class="primary">Spara</button>
+			<button class="danger" formaction="/gaster/{{$h.ID}}/personer/{{.ID}}/radera" data-confirm="Ta bort {{.Name}}?">Ta bort</button>
+		</div>
+	</form>
+	{{end}}
+
+	<form method="post" action="/gaster/{{$h.ID}}/personer" class="card person new">
+		<h2>Lägg till person</h2>
+		<div class="row">
+			<label class="grow">Namn <input name="name" required maxlength="80"></label>
+			<label class="check"><input type="checkbox" name="kid"> Barn</label>
+		</div>
+		{{template "dietboxes" ""}}
+		<label>Annat att tänka på <input name="diet_note" maxlength="300"></label>
+		<button class="primary">Lägg till</button>
+	</form>
+</section>
+<aside>
+	<form method="post" action="/gaster/{{$h.ID}}" class="card">
+		<h2>Hushållet</h2>
+		<label>Namn <input name="name" value="{{$h.Name}}" required maxlength="120"></label>
+		<label>Anteckningar <textarea name="notes" rows="3">{{$h.Notes}}</textarea></label>
+		<button class="primary">Spara</button>
+	</form>
+	<form method="post" action="/gaster/{{$h.ID}}/radera" class="danger-zone" data-confirm="Ta bort {{$h.Name}} och alla dess middagsbesök?">
+		<button class="danger">Ta bort hushållet</button>
+	</form>
+</aside>
+</div>
+{{end}}

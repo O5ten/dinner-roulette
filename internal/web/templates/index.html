@@ -1,0 +1,84 @@
+{{define "content"}}
+{{$d := .Data}}
+<div class="layout">
+<section>
+	<div class="section-head">
+		<h1>Kommande middagar</h1>
+		<form method="get" action="/middag" class="inline">
+			<label class="sr" for="datum">Annan dag</label>
+			<input type="date" id="datum" name="datum" required>
+			<button>Planera annan dag</button>
+		</form>
+	</div>
+	<ol class="slots">
+	{{range $d.Upcoming}}
+		<li class="slot {{if .Dinner}}status-{{.Dinner.Status}}{{else}}free{{end}}">
+			<a href="/middag/{{.Date}}">
+				<div class="slot-date"><strong>{{shortDate .Date}}</strong><small>{{longDate .Date}}</small></div>
+				{{if .Dinner}}
+				<div class="slot-body">
+					<div class="slot-theme">{{if .Dinner.Theme}}{{.Dinner.Theme.Title}}{{else}}<span class="muted">Inget tema än</span>{{end}}</div>
+					<div class="slot-guests">
+						{{range $i, $h := .Dinner.Households}}{{if $i}}, {{end}}{{$h.Name}}{{else}}<span class="muted">Inga gäster valda</span>{{end}}
+						{{if .Dinner.Households}}<span class="count">· {{.Dinner.Adults}} vuxna{{if .Dinner.Kids}}, {{.Dinner.Kids}} barn{{end}}</span>{{end}}
+					</div>
+					<div class="slot-diet">{{range .Dinner.DietShort}}<span class="chip warn">{{.}}</span>{{end}}
+					</div>
+				</div>
+				<span class="badge">{{statusSv .Dinner.Status}}</span>
+				{{else}}
+				<div class="slot-body"><span class="muted">Ledig — snurra hjulet?</span></div>
+				<span class="badge ghost">Ledig</span>
+				{{end}}
+			</a>
+		</li>
+	{{end}}
+	</ol>
+
+	<div class="section-head">
+		<h2>Året {{$d.Year}}</h2>
+		<div class="pager"><a href="/?ar={{$d.Prev}}">← {{$d.Prev}}</a><a href="/?ar={{$d.Next}}">{{$d.Next}} →</a></div>
+	</div>
+	<div class="year" role="list">
+		{{range $d.Grid}}
+		<a role="listitem" class="day {{if .Dinner}}status-{{.Dinner.Status}}{{else}}free{{end}} {{if .Today}}today{{end}} {{if .Past}}past{{end}}"
+		   href="/middag/{{.Date}}"
+		   title="{{longDate .Date}}{{if .Dinner}} — {{statusSv .Dinner.Status}}{{if .Dinner.Theme}}: {{.Dinner.Theme.Title}}{{end}}{{end}}">
+			<span>{{shortDate .Date}}</span>
+		</a>
+		{{end}}
+	</div>
+	<p class="legend">
+		<span class="day status-done"></span> Ätit
+		<span class="day status-confirmed"></span> Bekräftad
+		<span class="day status-invited"></span> Inbjudna
+		<span class="day status-idea"></span> Idé
+		<span class="day status-cancelled"></span> Inställd
+		<span class="day free"></span> Ledig
+	</p>
+</section>
+
+<aside>
+	<section class="card stats">
+		<h2>{{$d.Stats.Year}} hittills</h2>
+		<dl>
+			<div><dt>Middagar</dt><dd>{{$d.Stats.Dinners}}</dd></div>
+			<div><dt>Vuxna</dt><dd>{{$d.Stats.Adults}}</dd></div>
+			<div><dt>Barn</dt><dd>{{$d.Stats.Kids}}</dd></div>
+			<div><dt>Hushåll</dt><dd>{{$d.Stats.Households}}</dd></div>
+			<div><dt>Teman</dt><dd>{{$d.Stats.Themes}}</dd></div>
+		</dl>
+	</section>
+	<section class="card">
+		<h2>Längesen sist</h2>
+		<ul class="plain">
+		{{range $d.Overdue}}
+			<li><a href="/gaster/{{.ID}}">{{.Name}}</a> <span class="muted">{{if .LastSeen}}{{ago .LastSeen}}{{else}}aldrig{{end}}</span></li>
+		{{else}}
+			<li class="muted">Inga gäster än. <a href="/gaster">Lägg till någon</a>.</li>
+		{{end}}
+		</ul>
+	</section>
+</aside>
+</div>
+{{end}}

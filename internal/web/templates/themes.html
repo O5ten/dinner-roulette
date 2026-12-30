@@ -1,0 +1,45 @@
+{{define "content"}}
+{{$d := .Data}}
+<div class="section-head">
+	<h1>Teman</h1>
+	<p class="muted">{{$d.Unused}} av {{$d.Total}} oanvända</p>
+</div>
+<div class="layout">
+<section>
+	<nav class="tabs">
+		<a href="/teman" {{if eq $d.Filter ""}}aria-current="page"{{end}}>Alla</a>
+		<a href="/teman?typ=fun" {{if eq $d.Filter "fun"}}aria-current="page"{{end}}>Kul</a>
+		<a href="/teman?typ=stupid" {{if eq $d.Filter "stupid"}}aria-current="page"{{end}}>Dumma</a>
+	</nav>
+	<ul class="themes">
+	{{range $d.Themes}}
+		<li class="theme {{if .UsedOn}}used{{end}}">
+			<div>
+				<strong>{{.Title}}</strong> <span class="chip kind-{{.Kind}}">{{kindSv .Kind}}</span>
+				{{if .UsedOn}}<a class="chip" href="/middag/{{.UsedOn}}">användes {{shortDate .UsedOn}}</a>{{end}}
+				{{if .Description}}<p class="muted">{{.Description}}</p>{{end}}
+			</div>
+			<form method="post" action="/teman/{{.ID}}/radera" data-confirm="Ta bort “{{.Title}}”?">
+				<button class="icon" aria-label="Ta bort {{.Title}}" title="Ta bort">×</button>
+			</form>
+		</li>
+	{{else}}
+		<li class="muted">Inga teman här än.</li>
+	{{end}}
+	</ul>
+</section>
+<aside>
+	<form method="post" action="/teman" class="card">
+		<h2>Nytt tema</h2>
+		<label>Titel <input name="title" required maxlength="120" placeholder="Allt i miniatyr"></label>
+		<label>Beskrivning <textarea name="description" rows="3" maxlength="500" placeholder="Små burgare, små pizzor, små glassar."></textarea></label>
+		<fieldset class="row">
+			<legend>Sort</legend>
+			<label class="radio"><input type="radio" name="kind" value="fun" checked> Kul</label>
+			<label class="radio"><input type="radio" name="kind" value="stupid"> Dumt</label>
+		</fieldset>
+		<button class="primary">Lägg till</button>
+	</form>
+</aside>
+</div>
+{{end}}

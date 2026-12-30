@@ -1,0 +1,107 @@
+{{define "content"}}
+{{$d := .Data}}{{$dn := $d.Dinner}}
+<p class="crumbs"><a href="/">← Middagar</a></p>
+<div class="section-head">
+	<h1>{{longDate $dn.Date}} <small class="muted">kl {{$d.Time}}</small></h1>
+	{{if not $d.New}}<span class="badge status-{{$dn.Status}}">{{statusSv $dn.Status}}</span>{{end}}
+</div>
+
+<div class="layout">
+<div>
+	<section class="card wheel-card {{if $d.Spun}}spun{{end}}">
+		<h2>Tema</h2>
+		<div class="wheel" data-wheel data-titles="{{range $i, $t := $d.Titles}}{{if $i}}|{{end}}{{$t}}{{end}}">
+			{{if $dn.Theme}}
+			<div class="wheel-title">{{$dn.Theme.Title}}</div>
+			<div class="wheel-desc">{{$dn.Theme.Description}}</div>
+			<span class="chip kind-{{$dn.Theme.Kind}}">{{kindSv $dn.Theme.Kind}}</span>
+			{{else}}
+			<div class="wheel-title muted">Inget tema än</div>
+			{{end}}
+		</div>
+		<form method="post" action="/middag/{{$dn.Date}}/snurra" class="spin-buttons" data-spin>
+			<button name="kind" value="fun" class="primary">Snurra: kul</button>
+			<button name="kind" value="stupid">Snurra: dumt</button>
+			<button name="kind" value="">Vad som helst</button>
+		</form>
+		<p class="muted small">Hjulet väljer bland teman som inte använts än.</p>
+	</section>
+
+	<form method="post" action="/middag/{{$dn.Date}}" class="card">
+		<h2>Planering</h2>
+		<label>Status
+			<select name="status">
+				{{range statuses}}<option value="{{.}}" {{if eq . $dn.Status}}selected{{end}}>{{statusSv .}}</option>{{end}}
+			</select>
+		</label>
+
+		<label>Tema
+			<select name="theme">
+				<option value="0">— inget —</option>
+				<optgroup label="Kul">
+				{{range $d.Fun}}<option value="{{.ID}}" {{if eq .ID $dn.ThemeID}}selected{{end}}>{{.Title}}{{if .UsedOn}} (användes {{shortDate .UsedOn}}){{end}}</option>{{end}}
+				</optgroup>
+				<optgroup label="Dumt">
+				{{range $d.Stupid}}<option value="{{.ID}}" {{if eq .ID $dn.ThemeID}}selected{{end}}>{{.Title}}{{if .UsedOn}} (användes {{shortDate .UsedOn}}){{end}}</option>{{end}}
+				</optgroup>
+			</select>
+		</label>
+
+		<fieldset>
+			<legend>Vi äter med</legend>
+			{{range $d.Households}}
+			<label class="guest">
+				<input type="checkbox" name="guest" value="{{.ID}}" {{if $dn.HasGuest .ID}}checked{{end}}>
+				<span class="guest-name">{{.Name}}</span>
+				<span class="muted small">{{.Adults}} vuxna{{if .Kids}}, {{.Kids}} barn{{end}} · sist {{if .LastSeen}}{{ago .LastSeen}}{{else}}aldrig{{end}}</span>
+				{{if .HasRestrictions}}<span class="chip warn small">kost</span>{{end}}
+			</label>
+			{{else}}
+			<p class="muted">Inga gäster registrerade. <a href="/gaster">Lägg till</a> först.</p>
+			{{end}}
+		</fieldset>
+
+		<label>Meny
+			<textarea name="menu" rows="3" placeholder="Vad blir det?">{{$dn.Menu}}</textarea>
+		</label>
+		<label>Anteckningar
+			<textarea name="notes" rows="2" placeholder="Vem tar med vad, barnvakt, …">{{$dn.Notes}}</textarea>
+		</label>
+		<div class="actions">
+			<button class="primary">Spara</button>
+		</div>
+	</form>
+
+	{{if not $d.New}}
+	<form method="post" action="/middag/{{$dn.Date}}/radera" class="danger-zone" data-confirm="Ta bort middagen {{longDate $dn.Date}}?">
+		<button class="danger">Ta bort middagen</button>
+	</form>
+	{{end}}
+</div>
+
+<aside>
+	<section class="card">
+		<h2>Vid bordet</h2>
+		{{if $dn.Households}}
+		<p class="big">{{$dn.Adults}} vuxna{{if $dn.Kids}} + {{$dn.Kids}} barn{{end}}</p>
+		<p class="muted small">plus vi själva</p>
+		{{else}}
+		<p class="muted">Inga gäster valda.</p>
+		{{end}}
+	</section>
+	<section class="card">
+		<h2>Att tänka på</h2>
+		{{if or $d.Restrictions $d.Notes}}
+		<ul class="restrictions">
+			{{range $d.Restrictions}}<li><strong>{{.Diet.Label}}</strong> <span class="muted">{{join .People ", "}}</span></li>{{end}}
+			{{range $d.Notes}}<li><strong>{{.Person}}:</strong> {{.Text}}</li>{{end}}
+		</ul>
+		{{else if $dn.Households}}
+		<p class="ok">Inga kostrestriktioner. Kör hårt.</p>
+		{{else}}
+		<p class="muted">Välj gäster så samlas deras kost här.</p>
+		{{end}}
+	</section>
+</aside>
+</div>
+{{end}}

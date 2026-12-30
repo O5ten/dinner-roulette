@@ -1,0 +1,26 @@
+services:
+  roulette:
+    image: ghcr.io/o5ten/dinner-roulette:latest
+    container_name: dinner-roulette
+    restart: unless-stopped
+    ports:
+      - "8083:8080"
+    environment:
+      ROULETTE_PASSWORD: ${ROULETTE_PASSWORD:?set ROULETTE_PASSWORD in .env}
+      BASE_URL: ${BASE_URL:-https://dinners.05ten.se}
+      # Set it yourself to keep sessions across restarts.
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      SESSION_DAYS: ${SESSION_DAYS:-180}
+    env_file: .env
+    volumes:
+      - roulette-data:/data
+      - ./config.yaml:/config.yaml:ro
+    healthcheck:
+      # No shell or curl in the image: the binary's own version flag will do.
+      test: ["CMD", "/roulette", "-version"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  roulette-data:

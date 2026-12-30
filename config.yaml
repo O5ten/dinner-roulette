@@ -1,0 +1,14 @@
+# Site settings. Secrets live in .env, never here: this file is in the repo and
+# is shipped to the server with every deploy.
+site:
+  title: Middagsrouletten
+  tagline: Ett år av lördagsmiddagar
+  timezone: Europe/Stockholm
+
+dinner:
+  # Which day the standing dinner is on, and when people arrive. 17:00 so that
+  # families with small children can come and still make bedtime.
+  weekday: saturday
+  time: "17:00"
+  # How many upcoming dinners to show on the front page.
+  weeks_ahead: 10

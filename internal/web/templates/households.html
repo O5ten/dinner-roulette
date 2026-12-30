@@ -1,0 +1,32 @@
+{{define "content"}}
+{{$d := .Data}}
+<div class="section-head"><h1>Gäster</h1></div>
+<div class="layout">
+<section>
+	<ul class="households">
+	{{range $d.Households}}
+		<li class="card household">
+			<a href="/gaster/{{.ID}}" class="household-name">{{.Name}}</a>
+			<span class="muted small">{{.Adults}} vuxna{{if .Kids}}, {{.Kids}} barn{{end}} · {{if .TimesSeen}}{{.TimesSeen}} middag{{if ne .TimesSeen 1}}ar{{end}}, senast {{ago .LastSeen}}{{else}}aldrig varit här{{end}}</span>
+			<ul class="people">
+				{{range .People}}<li>{{.Name}}{{if .Kid}} <span class="muted small">(barn)</span>{{end}}
+					{{range .DietLabels}}<span class="chip warn">{{.}}</span>{{end}}
+					{{if .DietNote}}<span class="muted small">— {{.DietNote}}</span>{{end}}</li>
+				{{else}}<li class="muted">Ingen tillagd än</li>{{end}}
+			</ul>
+		</li>
+	{{else}}
+		<li class="muted">Inga gäster än. Börja med vännerna ni inte sett på länge.</li>
+	{{end}}
+	</ul>
+</section>
+<aside>
+	<form method="post" action="/gaster" class="card">
+		<h2>Nytt hushåll</h2>
+		<label>Namn <input name="name" required maxlength="120" placeholder="Familjen Andersson"></label>
+		<label>Anteckningar <textarea name="notes" rows="2" placeholder="Hur vi känner dem, vad de gillar"></textarea></label>
+		<button class="primary">Lägg till</button>
+	</form>
+</aside>
+</div>
+{{end}}
